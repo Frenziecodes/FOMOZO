@@ -5,6 +5,53 @@
 		document.body.classList.add('noravo-fixed-actions-page');
 	}
 
+	function setupTabs() {
+		document.querySelectorAll('[data-noravo-tabs]').forEach(function (tabbar) {
+			var container = tabbar.parentElement;
+			var tabs = tabbar.querySelectorAll('[data-noravo-tab]');
+			var panels = container ? container.querySelectorAll('[data-noravo-tab-panel]') : [];
+			var redirectField = container ? container.querySelector('input[name="redirect_to"]') : null;
+
+			function activate(tabName, url) {
+				tabs.forEach(function (tab) {
+					var isActive = tab.getAttribute('data-noravo-tab') === tabName;
+					tab.classList.toggle('is-active', isActive);
+					tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+				});
+
+				panels.forEach(function (panel) {
+					panel.hidden = panel.getAttribute('data-noravo-tab-panel') !== tabName;
+				});
+
+				if (url && window.history && window.history.replaceState) {
+					window.history.replaceState({}, '', url);
+				}
+
+				if (url && redirectField) {
+					redirectField.value = url;
+				}
+			}
+
+			tabbar.setAttribute('role', 'tablist');
+
+			tabs.forEach(function (tab) {
+				tab.setAttribute('role', 'tab');
+				tab.setAttribute('aria-selected', tab.classList.contains('is-active') ? 'true' : 'false');
+
+				tab.addEventListener('click', function (event) {
+					var tabName = tab.getAttribute('data-noravo-tab');
+
+					if (!tabName) {
+						return;
+					}
+
+					event.preventDefault();
+					activate(tabName, tab.href);
+				});
+			});
+		});
+	}
+
 	function setupAppearancePreview() {
 		var preview = document.querySelector('[data-noravo-appearance-preview]');
 		var root = preview ? preview.querySelector('.noravo-preview-root') : null;
@@ -62,6 +109,7 @@
 		});
 	}
 
+	setupTabs();
 	setupAppearancePreview();
 
 	var modal = document.getElementById('noravo-rule-modal');

@@ -1155,11 +1155,12 @@ final class AdminPage {
 		<div class="wrap noravo-admin">
 			<div class="noravo-shell noravo-appearance-shell">
 				<?php $this->updated_notice(); ?>
-				<nav class="noravo-settings-tabbar noravo-appearance-tabbar" aria-label="<?php esc_attr_e( 'Appearance sections', 'noravo' ); ?>">
+				<nav class="noravo-settings-tabbar noravo-appearance-tabbar" aria-label="<?php esc_attr_e( 'Appearance sections', 'noravo' ); ?>" data-noravo-tabs>
 					<?php foreach ( $tabs as $tab => $label ) : ?>
 						<a
 							class="noravo-settings-tab <?php echo $active_tab === $tab ? 'is-active' : ''; ?>"
 							href="<?php echo esc_url(add_query_arg(array( 'page' => 'noravo-appearance', 'tab' => $tab), admin_url( 'admin.php' ) ) ); ?>"
+							data-noravo-tab="<?php echo esc_attr( $tab); ?>"
 						>
 							<?php echo esc_html( $label); ?>
 						</a>
@@ -1168,42 +1169,42 @@ final class AdminPage {
 				<form method="post" action="<?php echo esc_url(admin_url( 'admin-post.php' ) ); ?>" class="noravo-settings-form noravo-appearance-form">
 					<?php $this->form_fields( 'appearance'); ?>
 					<div class="noravo-appearance-layout">
-						<section class="noravo-panel noravo-settings-panel noravo-appearance-panel">
-							<h2><?php echo esc_html( $tabs[$active_tab]); ?></h2>
-							<?php if ( 'templates' === $active_tab ) : ?>
-								<div class="noravo-template-options" aria-label="<?php esc_attr_e( 'Notification templates', 'noravo' ); ?>">
-									<?php foreach ( $templates as $template_slug => $template ) : ?>
-										<button type="button" class="<?php echo 'default' === $template_slug ? 'is-active' : ''; ?>">
-											<?php echo esc_html( $template['label']); ?>
-										</button>
+						<section class="noravo-panel noravo-settings-panel noravo-appearance-panel noravo-tab-panel" data-noravo-tab-panel="templates" <?php echo 'templates' === $active_tab ? '' : 'hidden'; ?>>
+							<h2><?php echo esc_html( $tabs['templates']); ?></h2>
+							<div class="noravo-template-options" aria-label="<?php esc_attr_e( 'Notification templates', 'noravo' ); ?>">
+								<?php foreach ( $templates as $template_slug => $template ) : ?>
+									<button type="button" class="<?php echo 'default' === $template_slug ? 'is-active' : ''; ?>">
+										<?php echo esc_html( $template['label']); ?>
+									</button>
+								<?php endforeach; ?>
+							</div>
+						</section>
+						<section class="noravo-panel noravo-settings-panel noravo-appearance-panel noravo-tab-panel" data-noravo-tab-panel="position" <?php echo 'position' === $active_tab ? '' : 'hidden'; ?>>
+							<h2><?php echo esc_html( $tabs['position']); ?></h2>
+							<div class="noravo-field">
+								<label for="noravo-position">
+									<?php esc_html_e( 'Position', 'noravo' ); ?>
+									<?php $this->help(__( 'Where notifications appear on the visitor-facing site.', 'noravo' ) ); ?>
+								</label>
+								<select id="noravo-position" name="position">
+									<?php foreach (array( 'bottom-left', 'bottom-right', 'top-left', 'top-right' ) as $position) : ?>
+										<option value="<?php echo esc_attr( $position); ?>" <?php selected( $settings['position'], $position); ?>><?php echo esc_html(ucwords(str_replace( '-', ' ', $position) )); ?></option>
 									<?php endforeach; ?>
-								</div>
-							<?php endif; ?>
-							<?php if ( 'position' === $active_tab ) : ?>
-								<div class="noravo-field">
-									<label for="noravo-position">
-										<?php esc_html_e( 'Position', 'noravo' ); ?>
-										<?php $this->help(__( 'Where notifications appear on the visitor-facing site.', 'noravo' ) ); ?>
-									</label>
-									<select id="noravo-position" name="position">
-										<?php foreach (array( 'bottom-left', 'bottom-right', 'top-left', 'top-right' ) as $position) : ?>
-											<option value="<?php echo esc_attr( $position); ?>" <?php selected( $settings['position'], $position); ?>><?php echo esc_html(ucwords(str_replace( '-', ' ', $position) )); ?></option>
-										<?php endforeach; ?>
-									</select>
-								</div>
-							<?php endif; ?>
-							<?php if ( 'animations' === $active_tab ) : ?>
-								<div class="noravo-field">
-									<label for="noravo-animation">
-										<?php esc_html_e( 'Animation', 'noravo' ); ?>
-										<?php $this->help(__( 'The entrance style used when each notification appears.', 'noravo' ) ); ?>
-									</label>
-									<select id="noravo-animation" name="animation">
-										<option value="slide" <?php selected( $settings['animation'], 'slide' ); ?>><?php esc_html_e( 'Slide', 'noravo' ); ?></option>
-										<option value="fade" <?php selected( $settings['animation'], 'fade' ); ?>><?php esc_html_e( 'Fade', 'noravo' ); ?></option>
-									</select>
-								</div>
-							<?php endif; ?>
+								</select>
+							</div>
+						</section>
+						<section class="noravo-panel noravo-settings-panel noravo-appearance-panel noravo-tab-panel" data-noravo-tab-panel="animations" <?php echo 'animations' === $active_tab ? '' : 'hidden'; ?>>
+							<h2><?php echo esc_html( $tabs['animations']); ?></h2>
+							<div class="noravo-field">
+								<label for="noravo-animation">
+									<?php esc_html_e( 'Animation', 'noravo' ); ?>
+									<?php $this->help(__( 'The entrance style used when each notification appears.', 'noravo' ) ); ?>
+								</label>
+								<select id="noravo-animation" name="animation">
+									<option value="slide" <?php selected( $settings['animation'], 'slide' ); ?>><?php esc_html_e( 'Slide', 'noravo' ); ?></option>
+									<option value="fade" <?php selected( $settings['animation'], 'fade' ); ?>><?php esc_html_e( 'Fade', 'noravo' ); ?></option>
+								</select>
+							</div>
 						</section>
 						<div class="noravo-live-preview" aria-label="<?php esc_attr_e( 'Live preview', 'noravo' ); ?>">
 							<div
@@ -1261,11 +1262,12 @@ final class AdminPage {
 		<div class="wrap noravo-admin">
 			<div class="noravo-shell noravo-settings-shell">
 				<?php $this->updated_notice(); ?>
-				<nav class="noravo-settings-tabbar" aria-label="<?php esc_attr_e( 'Settings sections', 'noravo' ); ?>">
+				<nav class="noravo-settings-tabbar" aria-label="<?php esc_attr_e( 'Settings sections', 'noravo' ); ?>" data-noravo-tabs>
 					<?php foreach ( $tabs as $tab => $label ) : ?>
 						<a
 							class="noravo-settings-tab <?php echo $active_tab === $tab ? 'is-active' : ''; ?>"
 							href="<?php echo esc_url(add_query_arg(array( 'page' => 'noravo-settings', 'tab' => $tab), admin_url( 'admin.php' ) ) ); ?>"
+							data-noravo-tab="<?php echo esc_attr( $tab); ?>"
 						>
 							<?php echo esc_html( $label); ?>
 						</a>
@@ -1273,50 +1275,44 @@ final class AdminPage {
 				</nav>
 				<form method="post" action="<?php echo esc_url(admin_url( 'admin-post.php' ) ); ?>" class="noravo-settings-form">
 					<?php $this->form_fields( 'settings'); ?>
-					<?php if ( 'general' === $active_tab ) : ?>
-						<section class="noravo-panel noravo-settings-panel">
-							<h2><?php esc_html_e( 'General', 'noravo' ); ?></h2>
-							<div class="noravo-field">
-								<label for="noravo-time-format">
-									<?php esc_html_e( 'Time display', 'noravo' ); ?>
-									<?php $this->help(__( 'Choose how much detail to show in notification timestamps after the first day.', 'noravo' ) ); ?>
-								</label>
-								<select id="noravo-time-format" name="time_format">
-									<option value="rounded" <?php selected( $settings['time_format'], 'rounded' ); ?>><?php esc_html_e( '3 days ago', 'noravo' ); ?></option>
-									<option value="days_hours" <?php selected( $settings['time_format'], 'days_hours' ); ?>><?php esc_html_e( '3 days 5 hours ago', 'noravo' ); ?></option>
-									<option value="full" <?php selected( $settings['time_format'], 'full' ); ?>><?php esc_html_e( '3 days 5 hours 40 minutes ago', 'noravo' ); ?></option>
-								</select>
-							</div>
-							<div class="noravo-field">
-								<label for="noravo-customer-display">
-									<?php esc_html_e( 'Customer display', 'noravo' ); ?>
-									<?php $this->help(__( 'Choose how customer names appear in purchase notifications.', 'noravo' ) ); ?>
-								</label>
-								<select id="noravo-customer-display" name="customer_display">
-									<option value="location" <?php selected( $settings['customer_display'], 'location' ); ?>><?php esc_html_e( 'Hide name, show location', 'noravo' ); ?></option>
-									<option value="full_name" <?php selected( $settings['customer_display'], 'full_name' ); ?>><?php esc_html_e( 'Show full name', 'noravo' ); ?></option>
-									<option value="masked_name" <?php selected( $settings['customer_display'], 'masked_name' ); ?>><?php esc_html_e( 'Show first name and masked last name', 'noravo' ); ?></option>
-								</select>
-							</div>
-						</section>
-					<?php endif; ?>
-					<?php if ( 'timing' === $active_tab ) : ?>
-						<section class="noravo-panel noravo-settings-panel">
-							<h2><?php esc_html_e( 'Timing', 'noravo' ); ?></h2>
-							<div class="noravo-settings-fields">
-								<?php $this->number( 'initial_delay', __( 'Initial delay', 'noravo' ), __( 'How long Noravo waits before showing the first notification, in milliseconds.', 'noravo' ), $settings['initial_delay']); ?>
-								<?php $this->number( 'interval', __( 'Interval', 'noravo' ), __( 'How long Noravo waits between notifications, in milliseconds.', 'noravo' ), $settings['interval']); ?>
-							</div>
-						</section>
-					<?php endif; ?>
-					<?php if ( 'behavior' === $active_tab ) : ?>
-						<section class="noravo-panel noravo-settings-panel">
-							<h2><?php esc_html_e( 'Behavior', 'noravo' ); ?></h2>
-							<div class="noravo-settings-fields">
-								<?php $this->number( 'max_per_page', __( 'Maximum per page', 'noravo' ), __( 'The most notifications a visitor can see during a single page visit.', 'noravo' ), $settings['max_per_page']); ?>
-							</div>
-						</section>
-					<?php endif; ?>
+					<section class="noravo-panel noravo-settings-panel noravo-tab-panel" data-noravo-tab-panel="general" <?php echo 'general' === $active_tab ? '' : 'hidden'; ?>>
+						<h2><?php esc_html_e( 'General', 'noravo' ); ?></h2>
+						<div class="noravo-field">
+							<label for="noravo-time-format">
+								<?php esc_html_e( 'Time display', 'noravo' ); ?>
+								<?php $this->help(__( 'Choose how much detail to show in notification timestamps after the first day.', 'noravo' ) ); ?>
+							</label>
+							<select id="noravo-time-format" name="time_format">
+								<option value="rounded" <?php selected( $settings['time_format'], 'rounded' ); ?>><?php esc_html_e( '3 days ago', 'noravo' ); ?></option>
+								<option value="days_hours" <?php selected( $settings['time_format'], 'days_hours' ); ?>><?php esc_html_e( '3 days 5 hours ago', 'noravo' ); ?></option>
+								<option value="full" <?php selected( $settings['time_format'], 'full' ); ?>><?php esc_html_e( '3 days 5 hours 40 minutes ago', 'noravo' ); ?></option>
+							</select>
+						</div>
+						<div class="noravo-field">
+							<label for="noravo-customer-display">
+								<?php esc_html_e( 'Customer display', 'noravo' ); ?>
+								<?php $this->help(__( 'Choose how customer names appear in purchase notifications.', 'noravo' ) ); ?>
+							</label>
+							<select id="noravo-customer-display" name="customer_display">
+								<option value="location" <?php selected( $settings['customer_display'], 'location' ); ?>><?php esc_html_e( 'Hide name, show location', 'noravo' ); ?></option>
+								<option value="full_name" <?php selected( $settings['customer_display'], 'full_name' ); ?>><?php esc_html_e( 'Show full name', 'noravo' ); ?></option>
+								<option value="masked_name" <?php selected( $settings['customer_display'], 'masked_name' ); ?>><?php esc_html_e( 'Show first name and masked last name', 'noravo' ); ?></option>
+							</select>
+						</div>
+					</section>
+					<section class="noravo-panel noravo-settings-panel noravo-tab-panel" data-noravo-tab-panel="timing" <?php echo 'timing' === $active_tab ? '' : 'hidden'; ?>>
+						<h2><?php esc_html_e( 'Timing', 'noravo' ); ?></h2>
+						<div class="noravo-settings-fields">
+							<?php $this->number( 'initial_delay', __( 'Initial delay', 'noravo' ), __( 'How long Noravo waits before showing the first notification, in milliseconds.', 'noravo' ), $settings['initial_delay']); ?>
+							<?php $this->number( 'interval', __( 'Interval', 'noravo' ), __( 'How long Noravo waits between notifications, in milliseconds.', 'noravo' ), $settings['interval']); ?>
+						</div>
+					</section>
+					<section class="noravo-panel noravo-settings-panel noravo-tab-panel" data-noravo-tab-panel="behavior" <?php echo 'behavior' === $active_tab ? '' : 'hidden'; ?>>
+						<h2><?php esc_html_e( 'Behavior', 'noravo' ); ?></h2>
+						<div class="noravo-settings-fields">
+							<?php $this->number( 'max_per_page', __( 'Maximum per page', 'noravo' ), __( 'The most notifications a visitor can see during a single page visit.', 'noravo' ), $settings['max_per_page']); ?>
+						</div>
+					</section>
 					<?php $this->save_actions(); ?>
 				</form>
 			</div>
