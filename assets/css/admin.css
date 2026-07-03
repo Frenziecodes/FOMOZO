@@ -20,10 +20,6 @@ body.noravo-fixed-actions-page #wpfooter {
 }
 
 .noravo-admin-notice {
-	position: fixed;
-	top: 42px;
-	right: 24px;
-	z-index: 100001;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) 28px;
 	align-items: center;
@@ -38,8 +34,25 @@ body.noravo-fixed-actions-page #wpfooter {
 	border: 1px solid #d8dde6;
 	border-left: 3px solid #16a34a;
 	border-radius: 6px;
-	box-shadow: 0 14px 34px rgba(23, 32, 38, 0.14);
+	box-shadow: 0 10px 24px rgba(23, 32, 38, 0.08);
 	animation: noravo-admin-notice-in 180ms ease both;
+}
+
+.noravo-settings-shell .noravo-admin-notice,
+.noravo-appearance-shell .noravo-admin-notice {
+	width: auto;
+	margin: 12px 0 14px;
+	background: #f0fdf4;
+	border-color: #bbf7d0;
+	border-left-color: #16a34a;
+	box-shadow: none;
+}
+
+.noravo-settings-shell .noravo-admin-notice-warning,
+.noravo-appearance-shell .noravo-admin-notice-warning {
+	background: #fffbeb;
+	border-color: #fde68a;
+	border-left-color: #d97706;
 }
 
 .noravo-admin-notice-warning {

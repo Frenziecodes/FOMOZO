@@ -1129,7 +1129,6 @@ final class AdminPage {
 		?>
 		<div class="wrap noravo-admin">
 			<div class="noravo-shell noravo-appearance-shell">
-				<?php $this->updated_notice(); ?>
 				<nav class="noravo-settings-tabbar noravo-appearance-tabbar" aria-label="<?php esc_attr_e( 'Appearance sections', 'noravo' ); ?>" data-noravo-tabs>
 					<?php foreach ( $tabs as $tab => $label ) : ?>
 						<a
@@ -1141,6 +1140,7 @@ final class AdminPage {
 						</a>
 					<?php endforeach; ?>
 				</nav>
+				<?php $this->updated_notice(); ?>
 				<form method="post" action="<?php echo esc_url(admin_url( 'admin-post.php' ) ); ?>" class="noravo-settings-form noravo-appearance-form">
 					<?php $this->form_fields( 'appearance'); ?>
 					<div class="noravo-appearance-layout">
@@ -1236,7 +1236,6 @@ final class AdminPage {
 		?>
 		<div class="wrap noravo-admin">
 			<div class="noravo-shell noravo-settings-shell">
-				<?php $this->updated_notice(); ?>
 				<nav class="noravo-settings-tabbar" aria-label="<?php esc_attr_e( 'Settings sections', 'noravo' ); ?>" data-noravo-tabs>
 					<?php foreach ( $tabs as $tab => $label ) : ?>
 						<a
@@ -1248,6 +1247,7 @@ final class AdminPage {
 						</a>
 					<?php endforeach; ?>
 				</nav>
+				<?php $this->updated_notice(); ?>
 				<form method="post" action="<?php echo esc_url(admin_url( 'admin-post.php' ) ); ?>" class="noravo-settings-form">
 					<?php $this->form_fields( 'settings'); ?>
 					<section class="noravo-panel noravo-settings-panel noravo-tab-panel" data-noravo-tab-panel="general" <?php echo 'general' === $active_tab ? '' : 'hidden'; ?>>
