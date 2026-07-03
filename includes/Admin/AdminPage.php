@@ -192,8 +192,8 @@ final class AdminPage {
 		update_option( 'noravo_onboarding_complete', 'yes', false);
 
 		$redirect = isset( $_POST['redirect_to']) ? esc_url_raw(wp_unslash( $_POST['redirect_to']) ) : admin_url( 'admin.php?page=noravo' );
-
-		wp_safe_redirect(wp_nonce_url(add_query_arg( 'updated', 'true', $redirect), 'noravo_settings_updated' ) );
+		$redirect = wp_validate_redirect( $redirect, admin_url( 'admin.php?page=noravo' ) );
+		wp_safe_redirect( $this->notice_redirect_url( $redirect ) );
 		exit;
 	}
 
@@ -243,18 +243,13 @@ final class AdminPage {
 			}
 		}
 
-		$redirect_args = array('updated' => 'true');
+		$redirect_args = array();
 
 		if ('' !== $status_note) {
 			$redirect_args['notice'] = 'integration_required';
 		}
 
-		wp_safe_redirect(
-			wp_nonce_url(
-				add_query_arg($redirect_args, admin_url('admin.php?page=noravo-campaigns')),
-				'noravo_settings_updated'
-			)
-		);
+		wp_safe_redirect( $this->notice_redirect_url( admin_url('admin.php?page=noravo-campaigns'), $redirect_args ) );
 		exit;
 	}
 
@@ -281,18 +276,13 @@ final class AdminPage {
 			}
 		}
 
-		$redirect_args = array('updated' => 'true');
+		$redirect_args = array();
 
 		if ('' !== $notice) {
 			$redirect_args['notice'] = $notice;
 		}
 
-		wp_safe_redirect(
-			wp_nonce_url(
-				add_query_arg($redirect_args, admin_url('admin.php?page=noravo-campaigns')),
-				'noravo_settings_updated'
-			)
-		);
+		wp_safe_redirect( $this->notice_redirect_url( admin_url('admin.php?page=noravo-campaigns'), $redirect_args ) );
 		exit;
 	}
 
@@ -310,12 +300,7 @@ final class AdminPage {
 			$this->automation_rules->delete($rule_id);
 		}
 
-		wp_safe_redirect(
-			wp_nonce_url(
-				add_query_arg('updated', 'true', admin_url('admin.php?page=noravo-campaigns')),
-				'noravo_settings_updated'
-			)
-		);
+		wp_safe_redirect( $this->notice_redirect_url( admin_url('admin.php?page=noravo-campaigns') ) );
 		exit;
 	}
 
@@ -330,12 +315,7 @@ final class AdminPage {
 		$rule_ids = isset( $_POST['rule_ids']) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['rule_ids']) ) : array();
 		$this->automation_rules->delete_many($rule_ids);
 
-		wp_safe_redirect(
-			wp_nonce_url(
-				add_query_arg('updated', 'true', admin_url('admin.php?page=noravo-campaigns')),
-				'noravo_settings_updated'
-			)
-		);
+		wp_safe_redirect( $this->notice_redirect_url( admin_url('admin.php?page=noravo-campaigns') ) );
 		exit;
 	}
 
@@ -369,12 +349,7 @@ final class AdminPage {
 			)
 		);
 
-		wp_safe_redirect(
-			wp_nonce_url(
-				add_query_arg( 'updated', 'true', admin_url( 'admin.php?page=noravo-integrations' ) ),
-				'noravo_settings_updated'
-			)
-		);
+		wp_safe_redirect( $this->notice_redirect_url( admin_url( 'admin.php?page=noravo-integrations' ) ) );
 		exit;
 	}
 
@@ -1338,8 +1313,11 @@ final class AdminPage {
 
 	/** Renders the saved settings notice. */
 	private function updated_notice(): void {
-		$show_updated = isset( $_GET['updated'], $_GET['_wpnonce'])
-			&& wp_verify_nonce(sanitize_text_field(wp_unslash( $_GET['_wpnonce']) ), 'noravo_settings_updated' )
+		$notice_nonce = isset( $_GET['noravo_notice_nonce'] )
+			? sanitize_text_field( wp_unslash( $_GET['noravo_notice_nonce'] ) )
+			: sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) );
+		$show_updated = isset( $_GET['updated'])
+			&& wp_verify_nonce( $notice_nonce, 'noravo_settings_updated' )
 			&& 'true' === sanitize_text_field(wp_unslash( $_GET['updated']) );
 
 		if ( ! $show_updated) {
@@ -1350,13 +1328,44 @@ final class AdminPage {
 
 		if ('integration_required' === $notice) {
 			?>
-			<div class="notice notice-warning is-dismissible"><p><?php esc_html_e( 'Enable the required integration before activating this automation rule.', 'noravo' ); ?></p></div>
+			<div class="noravo-admin-notice noravo-admin-notice-warning" role="alert">
+				<p><?php esc_html_e( 'Enable the required integration before activating this automation rule.', 'noravo' ); ?></p>
+				<button type="button" class="noravo-admin-notice-dismiss" data-noravo-dismiss-notice aria-label="<?php esc_attr_e( 'Dismiss notice', 'noravo' ); ?>">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
 			<?php
 			return;
 		}
 		?>
-		<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Noravo settings saved.', 'noravo' ); ?></p></div>
+		<div class="noravo-admin-notice noravo-admin-notice-success" role="status">
+			<p><?php esc_html_e( 'Noravo settings saved.', 'noravo' ); ?></p>
+			<button type="button" class="noravo-admin-notice-dismiss" data-noravo-dismiss-notice aria-label="<?php esc_attr_e( 'Dismiss notice', 'noravo' ); ?>">
+				<span aria-hidden="true">&times;</span>
+			</button>
+		</div>
 		<?php
+	}
+
+	/**
+	 * Builds a raw redirect URL that can reliably trigger the admin notice.
+	 *
+	 * @param string               $redirect URL to return to after the action.
+	 * @param array<string,string> $args     Extra notice query args.
+	 */
+	private function notice_redirect_url(string $redirect, array $args = array()): string {
+		$redirect = wp_validate_redirect( $redirect, admin_url( 'admin.php?page=noravo' ) );
+
+		return add_query_arg(
+			array_merge(
+				$args,
+				array(
+					'updated'             => 'true',
+					'noravo_notice_nonce' => wp_create_nonce( 'noravo_settings_updated' ),
+				)
+			),
+			$redirect
+		);
 	}
 
 	/** Renders shared form hidden fields. */

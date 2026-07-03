@@ -5,6 +5,35 @@
 		document.body.classList.add('noravo-fixed-actions-page');
 	}
 
+	function cleanupNoticeUrl() {
+		if (!window.history || !window.history.replaceState || !window.location.search) {
+			return;
+		}
+
+		var url = new URL(window.location.href);
+
+		if (url.searchParams.get('updated') !== 'true') {
+			return;
+		}
+
+		url.searchParams.delete('updated');
+		url.searchParams.delete('noravo_notice_nonce');
+		url.searchParams.delete('_wpnonce');
+		window.history.replaceState({}, '', url.toString());
+	}
+
+	function setupNotices() {
+		document.querySelectorAll('[data-noravo-dismiss-notice]').forEach(function (button) {
+			button.addEventListener('click', function () {
+				var notice = button.closest('.noravo-admin-notice');
+
+				if (notice) {
+					notice.remove();
+				}
+			});
+		});
+	}
+
 	function setupTabs() {
 		document.querySelectorAll('[data-noravo-tabs]').forEach(function (tabbar) {
 			var container = tabbar.parentElement;
@@ -109,6 +138,8 @@
 		});
 	}
 
+	cleanupNoticeUrl();
+	setupNotices();
 	setupTabs();
 	setupAppearancePreview();
 

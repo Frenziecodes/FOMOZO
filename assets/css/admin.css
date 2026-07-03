@@ -19,6 +19,76 @@ body.noravo-fixed-actions-page #wpfooter {
 	margin: 24px 20px 0 0;
 }
 
+.noravo-admin-notice {
+	position: fixed;
+	top: 42px;
+	right: 24px;
+	z-index: 100001;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 28px;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	width: min(340px, calc(100vw - 48px));
+	min-height: 48px;
+	margin: 0;
+	padding: 10px 10px 10px 14px;
+	color: #172026;
+	background: #ffffff;
+	border: 1px solid #d8dde6;
+	border-left: 3px solid #16a34a;
+	border-radius: 6px;
+	box-shadow: 0 14px 34px rgba(23, 32, 38, 0.14);
+	animation: noravo-admin-notice-in 180ms ease both;
+}
+
+.noravo-admin-notice-warning {
+	border-left-color: #d97706;
+}
+
+.noravo-admin-notice p {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.noravo-admin-notice-dismiss {
+	display: inline-grid;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	place-items: center;
+	color: #50575e;
+	background: transparent;
+	border: 0;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.noravo-admin-notice-dismiss:hover,
+.noravo-admin-notice-dismiss:focus {
+	color: #1d2327;
+	background: #f0f2f5;
+	outline: none;
+}
+
+.noravo-admin-notice-dismiss span {
+	font-size: 22px;
+	line-height: 1;
+}
+
+@keyframes noravo-admin-notice-in {
+	from {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
 .noravo-hero {
 	display: flex;
 	align-items: flex-end;
