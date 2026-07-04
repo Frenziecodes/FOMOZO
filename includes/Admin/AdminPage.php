@@ -53,6 +53,7 @@ final class AdminPage {
 		add_action( 'admin_post_noravo_delete_automation_rule', array( $this, 'delete_automation_rule' ) );
 		add_action( 'admin_post_noravo_delete_automation_rules', array( $this, 'delete_automation_rules' ) );
 		add_action( 'admin_post_noravo_toggle_integration', array( $this, 'toggle_integration' ) );
+		add_action( 'admin_post_noravo_reset_plugin_data', array( $this, 'reset_plugin_data' ) );
 		add_filter( 'plugin_action_links_' . NORAVO_BASENAME, array( $this, 'action_links' ) );
 	}
 
@@ -366,6 +367,29 @@ final class AdminPage {
 		);
 
 		wp_safe_redirect( $this->notice_redirect_url( admin_url( 'admin.php?page=noravo-integrations' ) ) );
+		exit;
+	}
+
+	/** Clears all stored Noravo data and reseeds fresh defaults. */
+	public function reset_plugin_data(): void {
+		if (! current_user_can( 'manage_options' ) ) {
+			wp_die(esc_html__( 'You do not have permission to reset Noravo.', 'noravo' ) );
+		}
+
+		check_admin_referer( 'noravo_reset_plugin_data' );
+
+		$this->delete_plugin_data();
+		SettingsRepository::install_defaults();
+		AutomationRuleRepository::install_defaults();
+		NotificationHistoryRepository::install_defaults();
+		add_option( 'noravo_onboarding_complete', 'no', '', false );
+
+		wp_safe_redirect(
+			$this->notice_redirect_url(
+				admin_url( 'admin.php?page=noravo-settings&tab=advanced' ),
+				array( 'notice' => 'plugin_reset' )
+			)
+		);
 		exit;
 	}
 
@@ -1280,6 +1304,7 @@ final class AdminPage {
 			'general'  => __( 'General', 'noravo' ),
 			'timing'   => __( 'Timing', 'noravo' ),
 			'behavior' => __( 'Behavior', 'noravo' ),
+			'advanced' => __( 'Advanced', 'noravo' ),
 		);
 		$active_tab = $this->query_key( 'tab', 'general' );
 
@@ -1341,7 +1366,21 @@ final class AdminPage {
 							<?php $this->number( 'max_per_page', __( 'Maximum per page', 'noravo' ), __( 'The most notifications a visitor can see during a single page visit.', 'noravo' ), $settings['max_per_page']); ?>
 						</div>
 					</section>
+					<section class="noravo-panel noravo-settings-panel noravo-tab-panel" data-noravo-tab-panel="advanced" <?php echo 'advanced' === $active_tab ? '' : 'hidden'; ?>>
+						<h2><?php esc_html_e( 'Advanced', 'noravo' ); ?></h2>
+						<div class="noravo-danger-zone">
+							<strong><?php esc_html_e( 'Reset Noravo data', 'noravo' ); ?></strong>
+							<p><?php esc_html_e( 'This permanently clears all Noravo settings, integrations, automation rules, and displayed notification history. This action is irreversible.', 'noravo' ); ?></p>
+							<button type="submit" class="button noravo-danger-button" form="noravo-reset-plugin-form">
+								<?php esc_html_e( 'Clear all Noravo data', 'noravo' ); ?>
+							</button>
+						</div>
+					</section>
 					<?php $this->save_actions(); ?>
+				</form>
+				<form id="noravo-reset-plugin-form" method="post" action="<?php echo esc_url(admin_url( 'admin-post.php' ) ); ?>" class="noravo-hidden-form">
+					<input type="hidden" name="action" value="noravo_reset_plugin_data">
+					<?php wp_nonce_field( 'noravo_reset_plugin_data' ); ?>
 				</form>
 			</div>
 		</div>
@@ -1390,6 +1429,19 @@ final class AdminPage {
 			<?php
 			return;
 		}
+
+		if ('plugin_reset' === $notice) {
+			?>
+			<div class="noravo-admin-notice noravo-admin-notice-success" role="status">
+				<p><?php esc_html_e( 'Noravo data cleared. The plugin is ready for a fresh setup.', 'noravo' ); ?></p>
+				<button type="button" class="noravo-admin-notice-dismiss" data-noravo-dismiss-notice aria-label="<?php esc_attr_e( 'Dismiss notice', 'noravo' ); ?>">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<?php
+			return;
+		}
+
 		?>
 		<div class="noravo-admin-notice noravo-admin-notice-success" role="status">
 			<p><?php esc_html_e( 'Noravo settings saved.', 'noravo' ); ?></p>
@@ -1414,6 +1466,15 @@ final class AdminPage {
 	/** Reads a positive integer from URL query state. */
 	private function query_int(string $key, int $default = 0): int {
 		return absint( $this->query_string( $key, (string) $default ) );
+	}
+
+	/** Deletes Noravo options and transient data. */
+	private function delete_plugin_data(): void {
+		delete_option( SettingsRepository::OPTION );
+		delete_option( AutomationRuleRepository::OPTION );
+		delete_option( NotificationHistoryRepository::OPTION );
+		delete_option( 'noravo_onboarding_complete' );
+		delete_transient( 'noravo_wc_order_count' );
 	}
 
 	/**
@@ -1446,7 +1507,7 @@ final class AdminPage {
 		if (in_array( $page, array( 'noravo-settings', 'noravo-appearance' ), true) && '' !== $tab ) {
 			$allowed_tabs = 'noravo-appearance' === $page
 				? array( 'templates', 'style', 'position', 'animations' )
-				: array( 'general', 'timing', 'behavior' );
+				: array( 'general', 'timing', 'behavior', 'advanced' );
 
 			if (in_array( $tab, $allowed_tabs, true) ) {
 				$redirect_url = add_query_arg( 'tab', $tab, $redirect_url);
@@ -1463,7 +1524,7 @@ final class AdminPage {
 	/** Renders shared form actions. */
 	private function save_actions(): void {
 		?>
-		<div class="noravo-actions">
+		<div class="noravo-actions" data-noravo-save-actions>
 			<button type="submit" class="button button-primary button-hero"><?php esc_html_e( 'Save settings', 'noravo' ); ?></button>
 		</div>
 		<?php

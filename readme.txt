@@ -5,7 +5,7 @@ Tags: social proof, fomo, notifications, woocommerce, conversions
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://github.com/Frenziecodes/noravo
@@ -53,9 +53,12 @@ Yes. The plugin is designed with extensibility and modern WordPress development 
 
 == Screenshots ==
 
-1. Noravo onboarding screen.
-2. Noravo Settings.
+1. Dashboard Page.
+2. Automation Rules Page.
 3. Live frontend social proof notification example.
+4. Appearance settings Page.
+5. Noravo settings Page.
+6. Integrations Page.
 
 == Upgrade Notice ==
 

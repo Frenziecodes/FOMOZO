@@ -34,12 +34,29 @@
 		});
 	}
 
+	function setupResetConfirmation() {
+		var form = document.getElementById('noravo-reset-plugin-form');
+
+		if (!form) {
+			return;
+		}
+
+		form.addEventListener('submit', function (event) {
+			var message = 'This will permanently clear all Noravo settings, integrations, automation rules, and displayed notification history. This action cannot be undone.';
+
+			if (!window.confirm(message)) {
+				event.preventDefault();
+			}
+		});
+	}
+
 	function setupTabs() {
 		document.querySelectorAll('[data-noravo-tabs]').forEach(function (tabbar) {
 			var container = tabbar.parentElement;
 			var tabs = tabbar.querySelectorAll('[data-noravo-tab]');
 			var panels = container ? container.querySelectorAll('[data-noravo-tab-panel]') : [];
 			var redirectField = container ? container.querySelector('input[name="redirect_to"]') : null;
+			var saveActions = container ? container.querySelector('[data-noravo-save-actions]') : null;
 
 			function activate(tabName, url) {
 				tabs.forEach(function (tab) {
@@ -51,6 +68,10 @@
 				panels.forEach(function (panel) {
 					panel.hidden = panel.getAttribute('data-noravo-tab-panel') !== tabName;
 				});
+
+				if (saveActions) {
+					saveActions.hidden = tabName === 'advanced';
+				}
 
 				if (url && window.history && window.history.replaceState) {
 					window.history.replaceState({}, '', url);
@@ -77,6 +98,12 @@
 					event.preventDefault();
 					activate(tabName, tab.href);
 				});
+			});
+
+			tabs.forEach(function (tab) {
+				if (tab.classList.contains('is-active')) {
+					activate(tab.getAttribute('data-noravo-tab'), '');
+				}
 			});
 		});
 	}
@@ -175,6 +202,7 @@
 
 	cleanupNoticeUrl();
 	setupNotices();
+	setupResetConfirmation();
 	setupTabs();
 	setupAppearancePreview();
 

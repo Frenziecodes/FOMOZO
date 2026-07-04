@@ -627,6 +627,48 @@ body.noravo-fixed-actions-page #wpfooter {
 	padding: 0;
 }
 
+.noravo-hidden-form {
+	display: none;
+}
+
+.noravo-danger-zone {
+	display: grid;
+	gap: 10px;
+	max-width: 620px;
+	margin: 24px 28px;
+	padding: 18px;
+	color: #7f1d1d;
+	background: #fef2f2;
+	border: 1px solid #fecaca;
+	border-radius: 6px;
+}
+
+.noravo-danger-zone strong {
+	font-size: 15px;
+	line-height: 1.3;
+}
+
+.noravo-danger-zone p {
+	max-width: 560px;
+	margin: 0;
+	color: #991b1b;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.noravo-danger-button {
+	justify-self: start;
+	color: #ffffff !important;
+	background: #dc2626 !important;
+	border-color: #dc2626 !important;
+}
+
+.noravo-danger-button:hover,
+.noravo-danger-button:focus {
+	background: #b91c1c !important;
+	border-color: #b91c1c !important;
+}
+
 .noravo-settings-form .noravo-actions {
 	position: fixed;
 	right: 0;
