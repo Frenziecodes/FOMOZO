@@ -97,19 +97,6 @@ final class NotificationsController {
 
 		$limit         = max( 1, min( (int) $request->get_param( 'limit' ), (int) $settings['max_per_page'] ) );
 		$notifications = $this->providers->collect( $sources, $limit );
-		$source_counts = array();
-
-		foreach ( $notifications as $notification ) {
-			$source = sanitize_key((string) ($notification['source'] ?? ''));
-
-			if (in_array($source, $active_rule_sources, true)) {
-				$source_counts[$source] = ($source_counts[$source] ?? 0) + 1;
-			}
-		}
-
-		if (! empty($source_counts)) {
-			$this->automation_rules->record_runs_for_sources($source_counts);
-		}
 
 		return new WP_REST_Response(
 			array(
@@ -128,6 +115,15 @@ final class NotificationsController {
 		}
 
 		$this->notification_history->record($notification);
+		$source = sanitize_key((string) ($notification['source'] ?? ''));
+
+		if ('' !== $source && in_array($source, $this->automation_rules->active_sources(), true)) {
+			$settings = $this->settings->all();
+
+			if (in_array($source, (array) $settings['enabled_sources'], true)) {
+				$this->automation_rules->record_runs_for_sources(array( $source => 1 ));
+			}
+		}
 
 		return new WP_REST_Response(array( 'recorded' => true ), 200);
 	}

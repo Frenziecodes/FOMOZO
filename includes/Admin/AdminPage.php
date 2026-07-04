@@ -414,11 +414,6 @@ final class AdminPage {
 								<strong><?php echo esc_html((string) $enabled_count); ?></strong>
 								<span><?php esc_html_e( 'Integrations', 'noravo' ); ?></span>
 							</div>
-							<div class="is-orange">
-								<small><?php esc_html_e( 'Display', 'noravo' ); ?></small>
-								<strong><?php echo esc_html(ucwords(str_replace( '-', ' ', (string) $settings['position']) ) ); ?></strong>
-								<span><?php esc_html_e( 'Position', 'noravo' ); ?></span>
-							</div>
 						</div>
 						<div class="noravo-dashboard-grid">
 							<section class="noravo-dashboard-panel">
@@ -494,14 +489,14 @@ final class AdminPage {
 			: array( 'times_run', 'status', 'updated', 'created' );
 		$visible_fields = array_values(array_intersect($visible_fields, array( 'times_run', 'status', 'updated', 'created' )));
 		$field_labels   = array(
-			'times_run' => __( 'Times Run', 'noravo' ),
+			'times_run' => __( 'Displays', 'noravo' ),
 			'status'    => __( 'Status', 'noravo' ),
 			'updated'   => __( 'Updated', 'noravo' ),
 			'created'   => __( 'Created', 'noravo' ),
 		);
 		$sort_labels    = array(
 			'rule'      => __( 'Rule', 'noravo' ),
-			'times_run' => __( 'Times Run', 'noravo' ),
+			'times_run' => __( 'Displays', 'noravo' ),
 			'status'    => __( 'Status', 'noravo' ),
 			'updated'   => __( 'Updated', 'noravo' ),
 			'created'   => __( 'Created', 'noravo' ),
@@ -673,7 +668,7 @@ final class AdminPage {
 									</th>
 									<th><?php esc_html_e( 'Rule', 'noravo' ); ?></th>
 									<th><?php esc_html_e( 'Steps', 'noravo' ); ?></th>
-									<?php if (in_array('times_run', $visible_fields, true)) : ?><th><?php esc_html_e( 'Times Run', 'noravo' ); ?></th><?php endif; ?>
+									<?php if (in_array('times_run', $visible_fields, true)) : ?><th><?php esc_html_e( 'Displays', 'noravo' ); ?></th><?php endif; ?>
 									<?php if (in_array('status', $visible_fields, true)) : ?><th><?php esc_html_e( 'Status', 'noravo' ); ?></th><?php endif; ?>
 									<?php if (in_array('updated', $visible_fields, true)) : ?><th><?php esc_html_e( 'Updated', 'noravo' ); ?></th><?php endif; ?>
 									<?php if (in_array('created', $visible_fields, true)) : ?><th><?php esc_html_e( 'Created', 'noravo' ); ?> <span aria-hidden="true">&darr;</span></th><?php endif; ?>
