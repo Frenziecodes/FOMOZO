@@ -61,6 +61,9 @@ Yes. The plugin is designed with extensibility and modern WordPress development 
 
 = 1.0.4 =
 Add freemius SDK
+Add live preview
+Add customization Features
+Redesign Admin UI
 
 = 1.0.3 =
 
@@ -84,6 +87,9 @@ Initial release.
 
 = 1.0.4 =
 * Add freemius SDK.
+* Add live preview
+* Add customization Features
+* Redesign Admin UI
 
 = 1.0.3 =
 

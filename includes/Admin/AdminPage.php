@@ -474,7 +474,7 @@ final class AdminPage {
 		$trigger_groups = $this->automation_trigger_groups();
 		$action_groups  = $this->automation_action_groups();
 		$rules          = $this->automation_rules->all();
-		$view           = isset( $_GET['view']) ? sanitize_key(wp_unslash( $_GET['view']) ) : '';
+		$view           = $this->query_key( 'view' );
 
 		if ('builder' === $view) {
 			$this->render_automation_builder();
@@ -483,14 +483,14 @@ final class AdminPage {
 
 		$active_rules   = array_filter($rules, static fn (array $rule): bool => 'active' === $rule['status']);
 		$inactive_rules = array_filter($rules, static fn (array $rule): bool => 'active' !== $rule['status']);
-		$per_page       = isset( $_GET['per_page']) ? absint( wp_unslash( $_GET['per_page']) ) : 25;
+		$per_page       = $this->query_int( 'per_page', 25 );
 		$per_page       = in_array( $per_page, array( 10, 25, 50, 100 ), true ) ? $per_page : 25;
-		$sort           = isset( $_GET['sort']) ? sanitize_key(wp_unslash( $_GET['sort']) ) : 'created';
-		$order          = isset( $_GET['order']) ? sanitize_key(wp_unslash( $_GET['order']) ) : 'desc';
+		$sort           = $this->query_key( 'sort', 'created' );
+		$order          = $this->query_key( 'order', 'desc' );
 		$sort           = in_array( $sort, array( 'rule', 'times_run', 'status', 'updated', 'created' ), true ) ? $sort : 'created';
 		$order          = 'asc' === $order ? 'asc' : 'desc';
-		$visible_fields = isset( $_GET['fields'])
-			? array_values(array_filter(array_map('sanitize_key', explode(',', (string) wp_unslash( $_GET['fields']) ) ) ) )
+		$visible_fields = '' !== $this->query_string( 'fields' )
+			? array_values(array_filter(array_map('sanitize_key', explode(',', $this->query_string( 'fields' ) ) ) ) )
 			: array( 'times_run', 'status', 'updated', 'created' );
 		$visible_fields = array_values(array_intersect($visible_fields, array( 'times_run', 'status', 'updated', 'created' )));
 		$field_labels   = array(
@@ -530,7 +530,7 @@ final class AdminPage {
 		);
 		$total_items    = count( $rules );
 		$total_pages    = max( 1, (int) ceil( $total_items / $per_page ) );
-		$current_page   = isset( $_GET['rule_page']) ? absint( wp_unslash( $_GET['rule_page']) ) : 1;
+		$current_page   = $this->query_int( 'rule_page', 1 );
 		$current_page   = max( 1, min( $current_page, $total_pages ) );
 		$paged_rules    = array_slice( $rules, ( $current_page - 1 ) * $per_page, $per_page );
 		$url_state      = array(
@@ -635,7 +635,11 @@ final class AdminPage {
 											<div class="noravo-rules-config-options">
 												<?php foreach ( array( 10, 25, 50, 100 ) as $option ) : ?>
 													<a href="<?php echo esc_url($this->automation_rules_url(array_merge($url_state, array( 'per_page' => $option, 'rule_page' => 1 ) ) ) ); ?>">
-														<span><?php echo esc_html(sprintf(__('%d per page', 'noravo'), $option)); ?></span>
+														<span><?php echo esc_html(sprintf(
+															/* translators: %d: Number of automation rules shown per page. */
+															__('%d per page', 'noravo'),
+															$option
+														)); ?></span>
 														<?php if ($per_page === $option) : ?>
 															<span class="dashicons dashicons-yes" aria-hidden="true"></span>
 														<?php endif; ?>
@@ -723,7 +727,11 @@ final class AdminPage {
 										<label class="noravo-rules-checkbox">
 											<input type="checkbox" name="rule_ids[]" value="<?php echo esc_attr($rule['id']); ?>" data-noravo-rule-checkbox>
 											<span></span>
-											<em class="screen-reader-text"><?php echo esc_html(sprintf(__('Select %s', 'noravo'), $rule['name'])); ?></em>
+											<em class="screen-reader-text"><?php echo esc_html(sprintf(
+												/* translators: %s: Automation rule name. */
+												__('Select %s', 'noravo'),
+												$rule['name']
+											)); ?></em>
 										</label>
 									</td>
 									<td>
@@ -781,13 +789,22 @@ final class AdminPage {
 							<input type="hidden" name="sort" value="<?php echo esc_attr($sort); ?>">
 							<input type="hidden" name="order" value="<?php echo esc_attr($order); ?>">
 							<select name="per_page" onchange="this.form.submit()">
-								<?php foreach ( array( 10, 25, 50, 100 ) as $option ) : ?>
-									<option value="<?php echo esc_attr((string) $option); ?>" <?php selected($per_page, $option); ?>><?php echo esc_html(sprintf(__('%d per page', 'noravo'), $option)); ?></option>
-								<?php endforeach; ?>
+							<?php foreach ( array( 10, 25, 50, 100 ) as $option ) : ?>
+								<option value="<?php echo esc_attr((string) $option); ?>" <?php selected($per_page, $option); ?>><?php echo esc_html(sprintf(
+									/* translators: %d: Number of automation rules shown per page. */
+									__('%d per page', 'noravo'),
+									$option
+								)); ?></option>
+							<?php endforeach; ?>
 							</select>
 						</form>
 						<div class="noravo-pagination-links">
-							<span><?php echo esc_html(sprintf(__('Page %1$d of %2$d', 'noravo'), $current_page, $total_pages)); ?></span>
+							<span><?php echo esc_html(sprintf(
+								/* translators: 1: Current page number, 2: Total number of pages. */
+								__('Page %1$d of %2$d', 'noravo'),
+								$current_page,
+								$total_pages
+							)); ?></span>
 							<?php if (1 < $current_page) : ?>
 								<a href="<?php echo esc_url($prev_page_url); ?>" aria-label="<?php esc_attr_e('Previous page', 'noravo'); ?>"><span class="dashicons dashicons-arrow-left-alt2"></span></a>
 							<?php else : ?>
@@ -892,10 +909,10 @@ final class AdminPage {
 
 	/** Renders the simple automation rule setup page. */
 	private function render_automation_builder(): void {
-		$rule_id = isset( $_GET['rule_id']) ? sanitize_key(wp_unslash( $_GET['rule_id']) ) : '';
+		$rule_id = $this->query_key( 'rule_id' );
 		$rule    = '' !== $rule_id ? $this->automation_rules->find($rule_id) : null;
-		$trigger = isset( $_GET['trigger']) ? sanitize_key(wp_unslash( $_GET['trigger']) ) : '';
-		$action  = isset( $_GET['rule_action']) ? sanitize_key(wp_unslash( $_GET['rule_action']) ) : '';
+		$trigger = $this->query_key( 'trigger' );
+		$action  = $this->query_key( 'rule_action' );
 
 		if (null !== $rule) {
 			$trigger = (string) $rule['trigger'];
@@ -1138,7 +1155,7 @@ final class AdminPage {
 			'position'   => __( 'Position', 'noravo' ),
 			'animations' => __( 'Animations', 'noravo' ),
 		);
-		$active_tab = isset( $_GET['tab']) ? sanitize_key(wp_unslash( $_GET['tab']) ) : 'templates';
+		$active_tab = $this->query_key( 'tab', 'templates' );
 
 		if ( ! isset( $tabs[$active_tab]) ) {
 			$active_tab = 'templates';
@@ -1269,7 +1286,7 @@ final class AdminPage {
 			'timing'   => __( 'Timing', 'noravo' ),
 			'behavior' => __( 'Behavior', 'noravo' ),
 		);
-		$active_tab = isset( $_GET['tab']) ? sanitize_key(wp_unslash( $_GET['tab']) ) : 'general';
+		$active_tab = $this->query_key( 'tab', 'general' );
 
 		if ( ! isset( $tabs[$active_tab]) ) {
 			$active_tab = 'general';
@@ -1388,6 +1405,22 @@ final class AdminPage {
 		<?php
 	}
 
+	/** Reads a sanitized string from URL query state. */
+	private function query_string(string $key, string $default = ''): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen state.
+		return isset( $_GET[$key] ) ? sanitize_text_field( wp_unslash( $_GET[$key] ) ) : $default;
+	}
+
+	/** Reads a sanitized key from URL query state. */
+	private function query_key(string $key, string $default = ''): string {
+		return sanitize_key( $this->query_string( $key, $default ) );
+	}
+
+	/** Reads a positive integer from URL query state. */
+	private function query_int(string $key, int $default = 0): int {
+		return absint( $this->query_string( $key, (string) $default ) );
+	}
+
 	/**
 	 * Builds a raw redirect URL that can reliably trigger the admin notice.
 	 *
@@ -1411,11 +1444,11 @@ final class AdminPage {
 
 	/** Renders shared form hidden fields. */
 	private function form_fields(string $form): void {
-		$page         = sanitize_key( wp_unslash( $_GET['page'] ?? 'noravo' ) );
+		$page         = $this->query_key( 'page', 'noravo' );
 		$redirect_url = admin_url( 'admin.php?page=' . $page );
 
-		if (in_array( $page, array( 'noravo-settings', 'noravo-appearance' ), true) && isset( $_GET['tab']) ) {
-			$tab = sanitize_key(wp_unslash( $_GET['tab']) );
+		$tab = $this->query_key( 'tab' );
+		if (in_array( $page, array( 'noravo-settings', 'noravo-appearance' ), true) && '' !== $tab ) {
 			$allowed_tabs = 'noravo-appearance' === $page
 				? array( 'templates', 'style', 'position', 'animations' )
 				: array( 'general', 'timing', 'behavior' );
