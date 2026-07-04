@@ -2,7 +2,7 @@
 	position: fixed;
 	z-index: 99998;
 	display: flex;
-	width: min(360px, calc(100vw - 32px));
+	width: min(var(--noravo-toast-width, 360px), calc(100vw - 32px));
 	pointer-events: none;
 }
 
@@ -32,11 +32,11 @@
 	gap: 12px;
 	width: 100%;
 	padding: 14px;
-	color: #172026;
+	color: var(--noravo-toast-text, #172026);
 	text-decoration: none;
-	background: rgba(255, 255, 255, 0.96);
+	background: var(--noravo-toast-background, rgba(255, 255, 255, 0.96));
 	border: 1px solid rgba(22, 32, 38, 0.12);
-	border-radius: 8px;
+	border-radius: var(--noravo-toast-radius, 8px);
 	box-shadow: 0 18px 46px rgba(22, 32, 38, 0.16);
 	pointer-events: auto;
 	opacity: 0;
@@ -55,7 +55,7 @@
 }
 
 .noravo-toast:hover {
-	color: #172026;
+	color: var(--noravo-toast-text, #172026);
 	border-color: rgba(24, 119, 242, 0.28);
 }
 
@@ -101,14 +101,14 @@
 .noravo-toast-body span {
 	font-size: 13px;
 	line-height: 1.4;
-	color: #44515a;
+	color: color-mix(in srgb, var(--noravo-toast-text, #172026) 78%, transparent);
 }
 
 .noravo-toast-body small {
 	margin-top: 2px;
 	font-size: 11px;
 	line-height: 1.2;
-	color: #7b8790;
+	color: color-mix(in srgb, var(--noravo-toast-text, #172026) 58%, transparent);
 }
 
 @media (max-width: 520px) {

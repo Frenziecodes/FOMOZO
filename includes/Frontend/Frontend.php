@@ -51,11 +51,19 @@ final class Frontend {
 		}
 
 		$settings = $this->settings->all();
+		$styles   = sprintf(
+			'--noravo-toast-width:%1$dpx;--noravo-toast-radius:%2$dpx;--noravo-toast-text:%3$s;--noravo-toast-background:%4$s;',
+			absint($settings['toast_width']),
+			absint($settings['border_radius']),
+			esc_attr($settings['text_color']),
+			esc_attr($settings['background_color'])
+		);
 
 		printf(
-			'<div id="noravo-root" class="noravo-root noravo-%1$s noravo-animation-%2$s" aria-live="polite" aria-atomic="true"></div>',
+			'<div id="noravo-root" class="noravo-root noravo-%1$s noravo-animation-%2$s" style="%3$s" aria-live="polite" aria-atomic="true"></div>',
 			esc_attr($settings['position']),
-			esc_attr($settings['animation'])
+			esc_attr($settings['animation']),
+			esc_attr($styles)
 		);
 	}
 }

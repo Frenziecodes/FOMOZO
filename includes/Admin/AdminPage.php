@@ -161,6 +161,22 @@ final class AdminPage {
 			if (isset( $_POST['animation']) ) {
 				$updates['animation'] = sanitize_text_field(wp_unslash( $_POST['animation']) );
 			}
+
+			if (isset( $_POST['toast_width']) ) {
+				$updates['toast_width'] = absint(wp_unslash( $_POST['toast_width']) );
+			}
+
+			if (isset( $_POST['border_radius']) ) {
+				$updates['border_radius'] = absint(wp_unslash( $_POST['border_radius']) );
+			}
+
+			if (isset( $_POST['text_color']) ) {
+				$updates['text_color'] = sanitize_hex_color(wp_unslash( $_POST['text_color']) );
+			}
+
+			if (isset( $_POST['background_color']) ) {
+				$updates['background_color'] = sanitize_hex_color(wp_unslash( $_POST['background_color']) );
+			}
 		}
 
 		if ( 'settings' === $form ) {
@@ -1118,6 +1134,7 @@ final class AdminPage {
 		$preview  = $this->appearance_preview_notification( $settings );
 		$tabs     = array(
 			'templates'  => __( 'Templates', 'noravo' ),
+			'style'      => __( 'Style', 'noravo' ),
 			'position'   => __( 'Position', 'noravo' ),
 			'animations' => __( 'Animations', 'noravo' ),
 		);
@@ -1152,6 +1169,27 @@ final class AdminPage {
 										<?php echo esc_html( $template['label']); ?>
 									</button>
 								<?php endforeach; ?>
+							</div>
+						</section>
+						<section class="noravo-panel noravo-settings-panel noravo-appearance-panel noravo-tab-panel" data-noravo-tab-panel="style" <?php echo 'style' === $active_tab ? '' : 'hidden'; ?>>
+							<h2><?php echo esc_html( $tabs['style']); ?></h2>
+							<div class="noravo-settings-fields">
+								<?php $this->number( 'toast_width', __( 'Width', 'noravo' ), __( 'Controls the notification width in pixels.', 'noravo' ), $settings['toast_width']); ?>
+								<?php $this->number( 'border_radius', __( 'Border radius', 'noravo' ), __( 'Controls how rounded the notification corners are, in pixels.', 'noravo' ), $settings['border_radius']); ?>
+								<div class="noravo-field noravo-color-field">
+									<label for="noravo-text-color">
+										<?php esc_html_e( 'Text color', 'noravo' ); ?>
+										<?php $this->help(__( 'Controls the main notification text color.', 'noravo' ) ); ?>
+									</label>
+									<input id="noravo-text-color" type="color" name="text_color" value="<?php echo esc_attr( $settings['text_color']); ?>">
+								</div>
+								<div class="noravo-field noravo-color-field">
+									<label for="noravo-background-color">
+										<?php esc_html_e( 'Background color', 'noravo' ); ?>
+										<?php $this->help(__( 'Controls the notification background color.', 'noravo' ) ); ?>
+									</label>
+									<input id="noravo-background-color" type="color" name="background_color" value="<?php echo esc_attr( $settings['background_color']); ?>">
+								</div>
 							</div>
 						</section>
 						<section class="noravo-panel noravo-settings-panel noravo-appearance-panel noravo-tab-panel" data-noravo-tab-panel="position" <?php echo 'position' === $active_tab ? '' : 'hidden'; ?>>
@@ -1189,7 +1227,10 @@ final class AdminPage {
 								data-animation="<?php echo esc_attr( $settings['animation']); ?>"
 							>
 								<div class="noravo-preview-viewport">
-									<div class="noravo-preview-root noravo-<?php echo esc_attr( $settings['position']); ?> noravo-animation-<?php echo esc_attr( $settings['animation']); ?>">
+									<div
+										class="noravo-preview-root noravo-<?php echo esc_attr( $settings['position']); ?> noravo-animation-<?php echo esc_attr( $settings['animation']); ?>"
+										style="--noravo-toast-width: <?php echo esc_attr((string) $settings['toast_width']); ?>px; --noravo-toast-radius: <?php echo esc_attr((string) $settings['border_radius']); ?>px; --noravo-toast-text: <?php echo esc_attr( $settings['text_color']); ?>; --noravo-toast-background: <?php echo esc_attr( $settings['background_color']); ?>;"
+									>
 										<div class="noravo-toast is-visible">
 											<span class="noravo-toast-icon">
 												<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V6a5 5 0 0 1 10 0v2h2.2a1 1 0 0 1 1 .9l.8 11a2 2 0 0 1-2 2.1H5a2 2 0 0 1-2-2.1l.8-11a1 1 0 0 1 1-.9H7Zm2 0h6V6a3 3 0 0 0-6 0v2Z"></path></svg>
@@ -1376,7 +1417,7 @@ final class AdminPage {
 		if (in_array( $page, array( 'noravo-settings', 'noravo-appearance' ), true) && isset( $_GET['tab']) ) {
 			$tab = sanitize_key(wp_unslash( $_GET['tab']) );
 			$allowed_tabs = 'noravo-appearance' === $page
-				? array( 'templates', 'position', 'animations' )
+				? array( 'templates', 'style', 'position', 'animations' )
 				: array( 'general', 'timing', 'behavior' );
 
 			if (in_array( $tab, $allowed_tabs, true) ) {

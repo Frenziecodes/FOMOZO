@@ -84,8 +84,13 @@
 	function setupAppearancePreview() {
 		var preview = document.querySelector('[data-noravo-appearance-preview]');
 		var root = preview ? preview.querySelector('.noravo-preview-root') : null;
+		var toast = root ? root.querySelector('.noravo-toast') : null;
 		var positionField = document.getElementById('noravo-position');
 		var animationField = document.getElementById('noravo-animation');
+		var widthField = document.getElementById('noravo-toast_width');
+		var radiusField = document.getElementById('noravo-border_radius');
+		var textColorField = document.getElementById('noravo-text-color');
+		var backgroundColorField = document.getElementById('noravo-background-color');
 		var templateButtons = document.querySelectorAll('.noravo-template-options button');
 		var positions = ['bottom-left', 'bottom-right', 'top-left', 'top-right'];
 		var animations = ['slide', 'fade'];
@@ -103,8 +108,6 @@
 		}
 
 		function replayAnimation() {
-			var toast = root.querySelector('.noravo-toast');
-
 			if (!toast) {
 				return;
 			}
@@ -112,6 +115,14 @@
 			toast.style.animation = 'none';
 			toast.offsetHeight;
 			toast.style.animation = '';
+		}
+
+		function setPreviewStyle(property, value, suffix) {
+			if (!root || value === '') {
+				return;
+			}
+
+			root.style.setProperty(property, value + (suffix || ''));
 		}
 
 		if (positionField) {
@@ -124,6 +135,30 @@
 			animationField.addEventListener('change', function () {
 				replaceClass(animations, 'noravo-animation-', animationField.value);
 				replayAnimation();
+			});
+		}
+
+		if (widthField) {
+			widthField.addEventListener('input', function () {
+				setPreviewStyle('--noravo-toast-width', widthField.value, 'px');
+			});
+		}
+
+		if (radiusField) {
+			radiusField.addEventListener('input', function () {
+				setPreviewStyle('--noravo-toast-radius', radiusField.value, 'px');
+			});
+		}
+
+		if (textColorField) {
+			textColorField.addEventListener('input', function () {
+				setPreviewStyle('--noravo-toast-text', textColorField.value);
+			});
+		}
+
+		if (backgroundColorField) {
+			backgroundColorField.addEventListener('input', function () {
+				setPreviewStyle('--noravo-toast-background', backgroundColorField.value);
 			});
 		}
 
